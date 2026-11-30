@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ember &amp; Oat | Find Your Cold Brew</title>
+<style>
+  :root {
+    --espresso: #1f1410;
+    --roast: #2e1f18;
+    --card: #3a2820;
+    --ember: #ff7a2f;
+    --ember-dark: #e0601a;
+    --oat: #f4e9d8;
+    --muted: #c9b7a0;
+    --line: #5a4234;
+    --error: #ff8a80;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #3b2418 0%, var(--espresso) 60%);
+    color: var(--oat);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px;
+    line-height: 1.5;
+  }
+  .wrap { width: 100%; max-width: 560px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .card {
+    background: var(--roast);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 32px 24px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+  }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fade 0.3s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .logo {
+    width: 72px; height: 72px; margin: 0 auto 16px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffb27a, var(--ember) 55%, var(--ember-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 34px;
+    box-shadow: 0 0 30px rgba(255,122,47,0.45);
+  }
+  h1 { font-size: 2.1rem; text-align: center; letter-spacing: -0.5px; }
+  h1 .amp { color: var(--ember); }
+  .tag { text-align: center; color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 2px; margin-top: 4px; }
+  .hook { text-align: center; font-size: 1.15rem; margin: 20px 0 28px; }
+
+  .btn {
+    display: block; width: 100%;
+    background: var(--ember); color: var(--espresso);
+    border: none; border-radius: 12px;
+    padding: 16px; font-size: 1.05rem; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn:hover { background: var(--ember-dark); }
+  .btn:active { transform: scale(0.98); }
+  .btn.ghost { background: transparent; color: var(--oat); border: 1px solid var(--line); margin-top: 12px; }
+  .btn.ghost:hover { border-color: var(--ember); }
+
+  .progress-label { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
+  .progress { height: 8px; background: var(--card); border-radius: 99px; overflow: hidden; margin-bottom: 24px; }
+  .progress-fill { height: 100%; width: 0; background: var(--ember); border-radius: 99px; transition: width 0.35s ease; }
+  .question { font-size: 1.3rem; font-weight: 700; margin-bottom: 20px; }
+  .answers { display: grid; gap: 12px; }
+  .answer {
+    text-align: left;
+    background: var(--card); color: var(--oat);
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; font-size: 1rem; font-family: inherit;
+    cursor: pointer; transition: border-color 0.2s, background 0.2s;
+  }
+  .answer:hover { border-color: var(--ember); background: #44302a; }
+
+  .result-emoji { font-size: 64px; text-align: center; }
+  .result-kicker { text-align: center; color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 2px; margin-top: 8px; }
+  .result-name { text-align: center; font-size: 1.8rem; margin: 4px 0 12px; }
+  .result-text { text-align: center; margin-bottom: 20px; }
+  .rec {
+    background: var(--card); border: 1px solid var(--ember);
+    border-radius: 14px; padding: 16px; text-align: center; margin-bottom: 24px;
+  }
+  .rec small { color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.75rem; }
+  .rec strong { display: block; font-size: 1.3rem; color: var(--ember); margin-top: 4px; }
+
+  .offer { border-top: 1px dashed var(--line); padding-top: 20px; margin-bottom: 4px; }
+  .offer h3 { font-size: 1.1rem; margin-bottom: 12px; text-align: center; }
+  .email-row { display: flex; gap: 8px; }
+  .email-row input {
+    flex: 1; min-width: 0;
+    background: var(--espresso); color: var(--oat);
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px; font-size: 1rem; font-family: inherit;
+  }
+  .email-row input:focus { outline: none; border-color: var(--ember); }
+  .email-row .btn { width: auto; padding: 14px 20px; }
+  .error { color: var(--error); font-size: 0.9rem; margin-top: 8px; min-height: 1.2em; text-align: center; }
+  .thanks { display: none; text-align: center; font-size: 1.05rem; padding: 12px; background: var(--card); border-radius: 12px; }
+
+  .demo-note { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 20px; }
+
+  @media (max-width: 420px) {
+    .card { padding: 26px 18px; }
+    h1 { font-size: 1.8rem; }
+    .email-row { flex-direction: column; }
+    .email-row .btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+
+    <!-- Start screen -->
+    <section class="screen active" id="start">
+      <div class="logo">🔥</div>
+      <h1>Ember <span class="amp">&amp;</span> Oat</h1>
+      <p class="tag">Small-batch cold brew</p>
+      <p class="hook">Your late nights have a flavor. Answer 5 quick questions and find the cold brew that matches how you grind.</p>
+      <button class="btn" id="startBtn">Start the quiz</button>
+    </section>
+
+    <!-- Quiz screen -->
+    <section class="screen" id="quiz">
+      <div class="progress-label"><span id="qCount">Question 1 of 5</span><span id="qPct">0%</span></div>
+      <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+      <h2 class="question" id="questionText"></h2>
+      <div class="answers" id="answers"></div>
+    </section>
+
+    <!-- Result screen -->
+    <section class="screen" id="result">
+      <div class="result-emoji" id="resultEmoji"></div>
+      <p class="result-kicker">You are</p>
+      <h2 class="result-name" id="resultName"></h2>
+      <p class="result-text" id="resultText"></p>
+      <div class="rec">
+        <small>Your brew</small>
+        <strong id="resultProduct"></strong>
+      </div>
+
+      <div class="offer">
+        <h3>Get 10% off your first order.</h3>
+        <form id="emailForm" novalidate>
+          <div class="email-row">
+            <input type="email" id="emailInput" placeholder="you@example.com" aria-label="Email address" autocomplete="off">
+            <button class="btn" type="submit">Claim</button>
+          </div>
+          <p class="error" id="emailError"></p>
+        </form>
+        <p class="thanks" id="thanks"></p>
+      </div>
+
+      <button class="btn ghost" id="retakeBtn">Retake the quiz</button>
+    </section>
+
+  </div>
+  <p class="demo-note">Class demo. Nothing you type is sent or saved.</p>
+</div>
+
+<script>
+  // Products in brand order (tie goes to the earliest one)
+  var products = [
+    {
+      name: "Midnight Oil",
+      emoji: "🌙",
+      title: "The Night Owl Closer",
+      text: "You finish what you start, even when the clock says 2 a.m. Midnight Oil is our boldest, darkest brew, made for deadlines that don't care about your sleep schedule."
+    },
+    {
+      name: "Honey Drizzle",
+      emoji: "🍯",
+      title: "The Steady Sipper",
+      text: "You stay calm while everyone else is cramming. Honey Drizzle pairs smooth cold brew with oat milk and a touch of honey, so you stay sharp without the jitters."
+    },
+    {
+      name: "Mocha Mood",
+      emoji: "🍫",
+      title: "The Reward Seeker",
+      text: "You know a good study session deserves a treat. Mocha Mood blends cold brew with rich cocoa, so every all-nighter feels a little like dessert."
+    },
+    {
+      name: "Citrus Wake",
+      emoji: "🍊",
+      title: "The Fresh Start",
+      text: "You're happiest trying something new and getting outside. Citrus Wake mixes cold brew with sparkling orange tonic for a bright, crisp lift between classes."
+    }
+  ];
+
+  // Each answer gives one point to a product (p = product index)
+  var questions = [
+    {
+      q: "It's 11 p.m. and a paper is due at 9. You...",
+      a: [
+        { t: "Make a cozy playlist and ease into it", p: 1 },
+        { t: "Lock in. No breaks until it's done", p: 0 },
+        { t: "Take a quick walk to reset your brain", p: 3 },
+        { t: "Grab a treat first, then grind", p: 2 }
+      ]
+    },
+    {
+      q: "Pick your study spot.",
+      a: [
+        { t: "Your bed, blanket included", p: 2 },
+        { t: "A sunny patio table outside", p: 3 },
+        { t: "Library basement, total silence", p: 0 },
+        { t: "A coffee shop window seat", p: 1 }
+      ]
+    },
+    {
+      q: "Your go-to study snack?",
+      a: [
+        { t: "Fresh fruit", p: 3 },
+        { t: "Chocolate, obviously", p: 2 },
+        { t: "Granola with honey", p: 1 },
+        { t: "None. Snacks are a distraction", p: 0 }
+      ]
+    },
+    {
+      q: "Your friends would call you...",
+      a: [
+        { t: "Driven", p: 0 },
+        { t: "The fun one", p: 2 },
+        { t: "The calm one", p: 1 },
+        { t: "Always up for something new", p: 3 }
+      ]
+    },
+    {
+      q: "Your perfect Saturday morning?",
+      a: [
+        { t: "Slow brunch with friends", p: 1 },
+        { t: "Farmers market and a bike ride", p: 3 },
+        { t: "Early workout, then crush the to-do list", p: 0 },
+        { t: "Sleep in, then pancakes", p: 2 }
+      ]
+    }
+  ];
+
+  var current = 0;
+  var scores = [0, 0, 0, 0];
+
+  function show(id) {
+    var screens = document.querySelectorAll(".screen");
+    for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
+    document.getElementById(id).classList.add("active");
+  }
+
+  function renderQuestion() {
+    var item = questions[current];
+    var total = questions.length;
+    var pct = Math.round((current / total) * 100);
+    document.getElementById("qCount").textContent = "Question " + (current + 1) + " of " + total;
+    document.getElementById("qPct").textContent = pct + "%";
+    document.getElementById("progressFill").style.width = pct + "%";
+    document.getElementById("questionText").textContent = item.q;
+
+    var box = document.getElementById("answers");
+    box.innerHTML = "";
+    item.a.forEach(function (ans) {
+      var b = document.createElement("button");
+      b.className = "answer";
+      b.type = "button";
+      b.textContent = ans.t;
+      b.addEventListener("click", function () { choose(ans.p); });
+      box.appendChild(b);
+    });
+  }
+
+  function choose(p) {
+    scores[p]++;
+    current++;
+    if (current < questions.length) {
+      renderQuestion();
+    } else {
+      document.getElementById("progressFill").style.width = "100%";
+      showResult();
+    }
+  }
+
+  function showResult() {
+    // Strict ">" means a tie keeps the earliest product in the list
+    var best = 0;
+    for (var i = 1; i < scores.length; i++) {
+      if (scores[i] > scores[best]) best = i;
+    }
+    var r = products[best];
+    document.getElementById("resultEmoji").textContent = r.emoji;
+    document.getElementById("resultName").textContent = r.title;
+    document.getElementById("resultText").textContent = r.text;
+    document.getElementById("resultProduct").textContent = r.emoji + " " + r.name;
+    show("result");
+  }
+
+  function resetEmail() {
+    document.getElementById("emailForm").style.display = "block";
+    document.getElementById("emailInput").value = "";
+    document.getElementById("emailError").textContent = "";
+    document.getElementById("thanks").style.display = "none";
+  }
+
+  document.getElementById("startBtn").addEventListener("click", function () {
+    current = 0;
+    scores = [0, 0, 0, 0];
+    renderQuestion();
+    show("quiz");
+  });
+
+  document.getElementById("retakeBtn").addEventListener("click", function () {
+    current = 0;
+    scores = [0, 0, 0, 0];
+    resetEmail();
+    renderQuestion();
+    show("quiz");
+  });
+
+  document.getElementById("emailForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var val = document.getElementById("emailInput").value.trim();
+    var ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val);
+    if (!ok) {
+      document.getElementById("emailError").textContent = "That doesn't look like an email. Try again.";
+      return;
+    }
+    document.getElementById("emailForm").style.display = "none";
+    var thanks = document.getElementById("thanks");
+    thanks.textContent = "🔥 Thanks! You've unlocked 10% off your first order. Happy brewing.";
+    thanks.style.display = "block";
+  });
+</script>
+</body>
+</html>
